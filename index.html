@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hardloopschema Maker</title>
+    <style>
+:root {
+  color-scheme: light;
+  --ink: #1d252c;
+  --muted: #69747c;
+  --paper: #faf8f2;
+  --panel: #ffffff;
+  --line: #d8ded9;
+  --mint: #6abf9f;
+  --teal: #197b75;
+  --coral: #f16d5b;
+  --gold: #f1b84b;
+  --blue: #4a7fc1;
+  --shadow: 0 18px 55px rgba(35, 43, 47, 0.14);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(120deg, rgba(241, 184, 75, 0.14), transparent 34%),
+    linear-gradient(300deg, rgba(106, 191, 159, 0.22), transparent 40%),
+    var(--paper);
+}
+
+.script-warning {
+  margin: 16px auto;
+  width: min(680px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid #f1b84b;
+  border-radius: 8px;
+  background: #fff7dc;
+  color: #60430b;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(300px, 410px) minmax(0, 1fr);
+  gap: 24px;
+  width: min(1180px, calc(100vw - 32px));
+  min-height: calc(100vh - 32px);
+  margin: 16px auto;
+}
+
+.planner-panel,
+.results-panel {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(216, 222, 217, 0.9);
+  box-shadow: var(--shadow);
+}
+
+.planner-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 28px;
+  border-radius: 8px;
+}
+
+.brand-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.mark {
+  position: relative;
+  flex: 0 0 66px;
+  height: 66px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #122b2d;
+}
+
+.mark span {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--mint);
+  transform: rotate(-18deg);
+}
+
+.mark span:nth-child(1) {
+  top: 18px;
+}
+
+.mark span:nth-child(2) {
+  top: 31px;
+  background: var(--coral);
+}
+
+.mark span:nth-child(3) {
+  top: 44px;
+  background: var(--gold);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 0.95;
+  letter-spacing: 0;
+}
+
+.brand-row p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.controls {
+  display: grid;
+  gap: 18px;
+}
+
+.controls > label {
+  display: grid;
+  gap: 8px;
+  color: #334047;
+  font-size: 0.93rem;
+  font-weight: 700;
+}
+
+select,
+input[type="number"],
+input[type="date"] {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  padding: 0 12px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--teal);
+}
+
+output {
+  color: var(--teal);
+  font-size: 0.9rem;
+}
+
+.input-suffix {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.input-suffix input {
+  border: 0;
+}
+
+.input-suffix span {
+  padding-right: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #eef3ef;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+}
+
+.segmented label {
+  display: grid;
+  min-height: 38px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.segmented input:checked + label {
+  background: #fff;
+  color: var(--teal);
+  box-shadow: 0 4px 14px rgba(25, 123, 117, 0.14);
+}
+
+.primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--teal);
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.primary-action:hover {
+  background: #14645f;
+}
+
+.results-panel {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 20px;
+  min-width: 0;
+  padding: 22px;
+  border-radius: 8px;
+}
+
+.summary-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summary-bar > div {
+  min-width: 0;
+  padding: 14px;
+  border-bottom: 4px solid var(--mint);
+  background: #f6f8f4;
+}
+
+.summary-bar > div:nth-child(2) {
+  border-color: var(--coral);
+}
+
+.summary-bar > div:nth-child(3) {
+  border-color: var(--gold);
+}
+
+.summary-bar > div:nth-child(4) {
+  border-color: var(--blue);
+}
+
+.summary-bar > div:nth-child(5) {
+  border-color: var(--teal);
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.summary-bar strong {
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  align-content: start;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.week-card {
+  display: grid;
+  gap: 12px;
+  min-height: 238px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.week-card.recovery {
+  background: #f8fbf7;
+}
+
+.week-card:hover,
+.week-card:focus-visible {
+  border-color: var(--teal);
+  box-shadow: 0 10px 24px rgba(25, 123, 117, 0.12);
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.week-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.week-header h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #0f5f5a;
+  background: rgba(106, 191, 159, 0.2);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.progress-track {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 999px;
+  background: #e8eee9;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  width: var(--progress, 0%);
+  border-radius: inherit;
+  background: var(--teal);
+}
+
+.sessions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sessions li {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding-top: 8px;
+  border-top: 1px solid #eef1ee;
+  color: #344249;
+  font-size: 0.9rem;
+}
+
+.sessions strong {
+  color: var(--teal);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.week-page {
+  overflow: auto;
+  min-height: 0;
+}
+
+.week-detail {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.back-button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.detail-title h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  letter-spacing: 0;
+}
+
+.detail-title p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.checklist {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.check-item input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--teal);
+}
+
+.check-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.check-copy strong {
+  color: var(--teal);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.check-copy span {
+  color: #344249;
+}
+
+.check-item:has(input:checked) .check-copy span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.completion-note {
+  padding: 14px;
+  border-left: 4px solid var(--teal);
+  background: #f4faf6;
+  color: #28433e;
+  font-weight: 800;
+}
+
+.schedule-grid[hidden],
+.week-page[hidden] {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    width: min(100% - 20px, 680px);
+  }
+
+  .results-panel {
+    grid-template-rows: auto auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .planner-panel,
+  .results-panel {
+    padding: 16px;
+  }
+
+  .brand-row {
+    align-items: flex-start;
+  }
+
+  .mark {
+    flex-basis: 52px;
+    height: 52px;
+  }
+
+  .summary-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 380px) {
+  .summary-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <noscript>
+      <div class="script-warning">
+        Deze app heeft JavaScript nodig. Open dit bestand in Safari, niet in de iCloud/Bestanden-preview.
+      </div>
+    </noscript>
+    <main class="app-shell">
+      <section class="planner-panel" aria-labelledby="app-title">
+        <div class="brand-row">
+          <div class="mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <h1 id="app-title">Hardloopschema Maker</h1>
+            <p>Van startpunt naar wedstrijddag, week voor week.</p>
+          </div>
+        </div>
+
+        <form id="planForm" class="controls">
+          <label>
+            Doelafstand
+            <select id="goalDistance">
+              <option value="5">5 km</option>
+              <option value="10" selected>10 km</option>
+              <option value="21.1">Halve marathon</option>
+              <option value="42.2">Marathon</option>
+            </select>
+          </label>
+
+          <label>
+            Huidige langste duurloop
+            <div class="input-suffix">
+              <input id="currentDistance" type="number" value="4" min="0" max="42" step="0.5" />
+              <span>km</span>
+            </div>
+          </label>
+
+          <label>
+            Doeldatum
+            <input id="goalDate" type="date" />
+            <output id="dateOutput" for="goalDate">Kies je doelmoment</output>
+          </label>
+
+          <label>
+            Aantal weken
+            <input id="weeks" type="range" min="1" max="52" value="10" />
+            <output id="weeksOutput" for="weeks">10 weken</output>
+          </label>
+
+          <label>
+            Trainingsdagen per week
+            <div class="segmented" role="radiogroup" aria-label="Trainingsdagen per week">
+              <input id="days3" name="days" type="radio" value="3" checked />
+              <label for="days3">3</label>
+              <input id="days4" name="days" type="radio" value="4" />
+              <label for="days4">4</label>
+              <input id="days5" name="days" type="radio" value="5" />
+              <label for="days5">5</label>
+            </div>
+          </label>
+
+          <label>
+            Niveau
+            <select id="level">
+              <option value="beginner" selected>Beginner</option>
+              <option value="regular">Regelmatig</option>
+              <option value="advanced">Gevorderd</option>
+            </select>
+          </label>
+
+          <label>
+            Focus
+            <select id="focus">
+              <option value="finish" selected>Uitlopen</option>
+              <option value="faster">Sneller worden</option>
+              <option value="steady">Consistent trainen</option>
+            </select>
+          </label>
+
+          <button class="primary-action" type="submit">
+            <span aria-hidden="true">↻</span>
+            Maak schema
+          </button>
+        </form>
+      </section>
+
+      <section class="results-panel" aria-live="polite">
+        <div class="summary-bar">
+          <div>
+            <span class="label">Doel</span>
+            <strong id="summaryGoal">10 km</strong>
+          </div>
+          <div>
+            <span class="label">Piekweek</span>
+            <strong id="summaryPeak">0 km</strong>
+          </div>
+          <div>
+            <span class="label">Lange duurloop</span>
+            <strong id="summaryLong">0 km</strong>
+          </div>
+          <div>
+            <span class="label">Tijd</span>
+            <strong id="summaryWeeks">10 weken</strong>
+          </div>
+          <div>
+            <span class="label">Gedaan</span>
+            <strong id="summaryDone">0%</strong>
+          </div>
+        </div>
+
+        <div id="schedule" class="schedule-grid"></div>
+
+        <section id="weekPage" class="week-page" hidden></section>
+      </section>
+    </main>
+    <script>
+const form = document.querySelector("#planForm");
+const weeksInput = document.querySelector("#weeks");
+const weeksOutput = document.querySelector("#weeksOutput");
+const goalDateInput = document.querySelector("#goalDate");
+const dateOutput = document.querySelector("#dateOutput");
+const scheduleEl = document.querySelector("#schedule");
+const summaryGoal = document.querySelector("#summaryGoal");
+const summaryPeak = document.querySelector("#summaryPeak");
+const summaryLong = document.querySelector("#summaryLong");
+const summaryWeeks = document.querySelector("#summaryWeeks");
+const summaryDone = document.querySelector("#summaryDone");
+const weekPage = document.querySelector("#weekPage");
+
+const storageKey = "hardloopschema-completion-v1";
+let activePlan = [];
+let activeValues = {};
+let activePlanId = "";
+
+const goalNames = new Map([
+  [5, "5 km"],
+  [10, "10 km"],
+  [21.1, "Halve marathon"],
+  [42.2, "Marathon"],
+]);
+
+const dayLabels = ["Di", "Do", "Za", "Zo", "Wo"];
+const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+function roundedKm(value) {
+  return Math.max(0.5, Math.round(value * 2) / 2);
+}
+
+function kmText(value) {
+  return `${roundedKm(value).toLocaleString("nl-NL")} km`;
+}
+
+function localDateString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function addWeeks(date, weeks) {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + weeks * 7);
+  return nextDate;
+}
+
+function daysUntil(dateString) {
+  if (!dateString) return null;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const goalDate = new Date(`${dateString}T00:00:00`);
+  if (Number.isNaN(goalDate.getTime())) return null;
+
+  return Math.ceil((goalDate - today) / 86400000);
+}
+
+function weeksUntil(dateString) {
+  const days = daysUntil(dateString);
+  if (days === null) return null;
+  return Math.max(1, Math.ceil(days / 7));
+}
+
+function weekLabel(weeks) {
+  return `${weeks} ${weeks === 1 ? "week" : "weken"}`;
+}
+
+function readCompletion() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCompletion(completion) {
+  localStorage.setItem(storageKey, JSON.stringify(completion));
+}
+
+function planId(values) {
+  return [
+    values.goalDistance,
+    values.currentDistance,
+    values.weeks,
+    values.days,
+    values.level,
+    values.focus,
+    goalDateInput.value,
+  ].join("|");
+}
+
+function sessionId(weekNumber, sessionIndex) {
+  return `week-${weekNumber}-run-${sessionIndex}`;
+}
+
+function isSessionDone(weekNumber, sessionIndex) {
+  return Boolean(readCompletion()[activePlanId]?.[sessionId(weekNumber, sessionIndex)]);
+}
+
+function setSessionDone(weekNumber, sessionIndex, done) {
+  const completion = readCompletion();
+  completion[activePlanId] ||= {};
+  completion[activePlanId][sessionId(weekNumber, sessionIndex)] = done;
+  writeCompletion(completion);
+}
+
+function weekProgress(week) {
+  if (!week?.sessions.length) return 0;
+  const done = week.sessions.filter((_, index) => isSessionDone(week.weekNumber, index)).length;
+  return Math.round((done / week.sessions.length) * 100);
+}
+
+function planProgress(plan) {
+  const total = plan.reduce((count, week) => count + week.sessions.length, 0);
+  if (!total) return 0;
+
+  const done = plan.reduce(
+    (count, week) =>
+      count + week.sessions.filter((_, index) => isSessionDone(week.weekNumber, index)).length,
+    0,
+  );
+
+  return Math.round((done / total) * 100);
+}
+
+function getFormValues() {
+  const goalDistance = Number(document.querySelector("#goalDistance").value);
+  const currentDistance = Number(document.querySelector("#currentDistance").value);
+  const weeks = Number(weeksInput.value);
+  const days = Number(document.querySelector("input[name='days']:checked").value);
+  const level = document.querySelector("#level").value;
+  const focus = document.querySelector("#focus").value;
+
+  return {
+    goalDistance,
+    currentDistance: Math.max(0.5, currentDistance),
+    weeks,
+    days,
+    level,
+    focus,
+  };
+}
+
+function longRunTarget(goalDistance) {
+  return goalDistance;
+}
+
+function weeklyVolume(longRun, days, level) {
+  const levelMultiplier = {
+    beginner: 1.85,
+    regular: 2.15,
+    advanced: 2.55,
+  }[level];
+
+  return roundedKm(longRun * levelMultiplier + Math.max(0, days - 3) * 2);
+}
+
+function sessionMix({ longRun, total, days, focus, isRecovery, isGoalWeek, weekNumber }) {
+  const sessions = [];
+  const easy = roundedKm(Math.max(2, longRun * 0.42));
+  const tempo = roundedKm(Math.max(2, longRun * 0.52));
+  const interval = roundedKm(Math.max(2, longRun * 0.45));
+  const remaining = Math.max(1.5, total - longRun - easy - tempo - interval);
+
+  sessions.push({
+    day: dayLabels[0],
+    text: `${kmText(easy)} rustig + mobiliteit`,
+  });
+
+  if (days >= 4) {
+    sessions.push({
+      day: dayLabels[4],
+      text: `${kmText(remaining / 2)} hersteltempo`,
+    });
+  }
+
+  const qualityText =
+    focus === "faster" && !isRecovery
+      ? `${kmText(interval)} interval, korte versnellingen`
+      : focus === "steady"
+        ? `${kmText(tempo)} duurtempo, vlak lopen`
+        : `${kmText(tempo)} comfortabel tempo`;
+
+  sessions.push({
+    day: dayLabels[1],
+    text: isRecovery ? `${kmText(easy)} soepel herstel` : qualityText,
+  });
+
+  if (days >= 5) {
+    sessions.push({
+      day: dayLabels[2],
+      text: `${kmText(Math.max(2, remaining / 2))} loslopen`,
+    });
+  }
+
+  sessions.push({
+    day: dayLabels[days >= 5 ? 3 : 2],
+    text: isGoalWeek ? `${kmText(longRun)} doelafstand lopen` : `${kmText(longRun)} lange duurloop`,
+  });
+
+  if (weekNumber === 1) {
+    sessions[0].text = `${kmText(Math.min(easy, longRun))} rustig instappen`;
+  }
+
+  return sessions;
+}
+
+function createPlan(values) {
+  const targetLongRun = longRunTarget(values.goalDistance);
+  const peakWeek = values.weeks > 1 ? values.weeks - 1 : 1;
+  const startLongRun = Math.min(values.currentDistance, targetLongRun);
+  const buildWeeks = Math.max(1, peakWeek - 1);
+
+  return Array.from({ length: values.weeks }, (_, index) => {
+    const weekNumber = index + 1;
+    const isGoalWeek = weekNumber === peakWeek;
+    const isFinalWeek = weekNumber === values.weeks && values.weeks > 1;
+    const isRecovery = weekNumber % 4 === 0 && !isGoalWeek && !isFinalWeek;
+    const recoveryFactor = isRecovery ? 0.78 : 1;
+    const progress = Math.min(1, index / buildWeeks);
+    const baseLongRun = startLongRun + (targetLongRun - startLongRun) * progress;
+    const longRun = roundedKm(
+      isGoalWeek ? targetLongRun : isFinalWeek ? targetLongRun * 0.65 : baseLongRun * recoveryFactor,
+    );
+    const total = weeklyVolume(longRun, values.days, values.level);
+
+    return {
+      weekNumber,
+      longRun,
+      total,
+      isRecovery,
+      isGoalWeek,
+      sessions: sessionMix({
+        longRun,
+        total,
+        days: values.days,
+        focus: values.focus,
+        isRecovery,
+        isGoalWeek,
+        weekNumber,
+      }),
+    };
+  });
+}
+
+function renderPlan(plan, values) {
+  activePlan = plan;
+  activeValues = values;
+  activePlanId = planId(values);
+
+  const peak = plan.reduce((max, week) => Math.max(max, week.total), 0);
+  const longest = plan.reduce((max, week) => Math.max(max, week.longRun), 0);
+
+  summaryGoal.textContent = goalNames.get(values.goalDistance) || `${values.goalDistance} km`;
+  summaryPeak.textContent = kmText(peak);
+  summaryLong.textContent = kmText(longest);
+  summaryWeeks.textContent = weekLabel(values.weeks);
+  summaryDone.textContent = `${planProgress(plan)}%`;
+
+  scheduleEl.innerHTML = "";
+
+  for (const week of plan) {
+    const card = document.createElement("article");
+    card.className = `week-card${week.isRecovery ? " recovery" : ""}`;
+    card.tabIndex = 0;
+    card.role = "button";
+    card.setAttribute("aria-label", `Open week ${week.weekNumber}`);
+    card.addEventListener("click", () => {
+      location.hash = `week-${week.weekNumber}`;
+    });
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        location.hash = `week-${week.weekNumber}`;
+      }
+    });
+
+    const header = document.createElement("div");
+    header.className = "week-header";
+
+    const title = document.createElement("h2");
+    title.textContent = `Week ${week.weekNumber}`;
+
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = week.isGoalWeek ? "Doelafstand" : week.isRecovery ? "Herstel" : kmText(week.total);
+
+    header.append(title, badge);
+
+    const progress = weekProgress(week);
+    const progressTrack = document.createElement("div");
+    progressTrack.className = "progress-track";
+    progressTrack.setAttribute("aria-label", `${progress}% van week ${week.weekNumber} gedaan`);
+    const progressFill = document.createElement("span");
+    progressFill.className = "progress-fill";
+    progressFill.style.setProperty("--progress", `${progress}%`);
+    progressTrack.append(progressFill);
+
+    const list = document.createElement("ul");
+    list.className = "sessions";
+
+    for (const session of week.sessions) {
+      const item = document.createElement("li");
+      const day = document.createElement("strong");
+      day.textContent = session.day;
+      const text = document.createElement("span");
+      text.textContent = session.text;
+      item.append(day, text);
+      list.append(item);
+    }
+
+    card.append(header, progressTrack, list);
+    scheduleEl.append(card);
+  }
+
+  renderRoute();
+}
+
+function selectedWeekNumber() {
+  const match = location.hash.match(/^#week-(\d+)$/);
+  return match ? Number(match[1]) : null;
+}
+
+function showOverview() {
+  scheduleEl.hidden = false;
+  weekPage.hidden = true;
+  weekPage.innerHTML = "";
+}
+
+function renderWeekPage(week) {
+  scheduleEl.hidden = true;
+  weekPage.hidden = false;
+  weekPage.innerHTML = "";
+
+  const detail = document.createElement("div");
+  detail.className = "week-detail";
+
+  const top = document.createElement("div");
+  top.className = "detail-top";
+
+  const titleWrap = document.createElement("div");
+  titleWrap.className = "detail-title";
+
+  const title = document.createElement("h2");
+  title.textContent = `Week ${week.weekNumber}`;
+
+  const subtitle = document.createElement("p");
+  subtitle.textContent = `${kmText(week.total)} totaal · ${week.sessions.length} trainingen`;
+
+  titleWrap.append(title, subtitle);
+
+  const backButton = document.createElement("button");
+  backButton.className = "back-button";
+  backButton.type = "button";
+  backButton.textContent = "← Overzicht";
+  backButton.addEventListener("click", () => {
+    location.hash = "";
+  });
+
+  top.append(titleWrap, backButton);
+
+  const progress = weekProgress(week);
+  const note = document.createElement("div");
+  note.className = "completion-note";
+  note.textContent =
+    progress === 100 ? "Week compleet. Lekker gedaan." : `${progress}% van deze week afgevinkt.`;
+
+  const list = document.createElement("ul");
+  list.className = "checklist";
+
+  week.sessions.forEach((session, index) => {
+    const item = document.createElement("li");
+    item.className = "check-item";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = isSessionDone(week.weekNumber, index);
+    checkbox.id = `check-${week.weekNumber}-${index}`;
+    checkbox.addEventListener("change", () => {
+      setSessionDone(week.weekNumber, index, checkbox.checked);
+      renderPlan(activePlan, activeValues);
+    });
+
+    const label = document.createElement("label");
+    label.className = "check-copy";
+    label.htmlFor = checkbox.id;
+
+    const day = document.createElement("strong");
+    day.textContent = session.day;
+
+    const text = document.createElement("span");
+    text.textContent = session.text;
+
+    label.append(day, text);
+    item.append(checkbox, label);
+    list.append(item);
+  });
+
+  detail.append(top, note, list);
+  weekPage.append(detail);
+}
+
+function renderRoute() {
+  const weekNumber = selectedWeekNumber();
+  const week = activePlan.find((item) => item.weekNumber === weekNumber);
+
+  if (!week) {
+    showOverview();
+    return;
+  }
+
+  renderWeekPage(week);
+}
+
+function update() {
+  weeksOutput.textContent = weekLabel(Number(weeksInput.value));
+  const values = getFormValues();
+  renderPlan(createPlan(values), values);
+}
+
+function syncWeeksFromDate() {
+  const calculatedWeeks = weeksUntil(goalDateInput.value);
+
+  if (calculatedWeeks === null) {
+    dateOutput.textContent = "Kies je doelmoment";
+    update();
+    return;
+  }
+
+  const maxWeeks = Number(weeksInput.max);
+  const weeks = Math.min(calculatedWeeks, maxWeeks);
+  weeksInput.value = weeks;
+
+  if (calculatedWeeks > maxWeeks) {
+    dateOutput.textContent = `Nog ${weekLabel(calculatedWeeks)} tot ${dateFormatter.format(
+      new Date(`${goalDateInput.value}T00:00:00`),
+    )}; schema toont maximaal ${weekLabel(maxWeeks)}.`;
+  } else {
+    dateOutput.textContent = `Nog ${weekLabel(weeks)} tot je doel.`;
+  }
+
+  update();
+}
+
+function syncDateFromWeeks() {
+  const goalDate = addWeeks(new Date(), Number(weeksInput.value));
+  goalDateInput.value = localDateString(goalDate);
+  dateOutput.textContent = `Nog ${weekLabel(Number(weeksInput.value))} tot je doel.`;
+  update();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  update();
+});
+
+form.addEventListener("input", (event) => {
+  if (event.target === goalDateInput) {
+    syncWeeksFromDate();
+    return;
+  }
+
+  if (event.target === weeksInput) {
+    syncDateFromWeeks();
+    return;
+  }
+
+  update();
+});
+
+goalDateInput.addEventListener("change", syncWeeksFromDate);
+window.addEventListener("hashchange", renderRoute);
+
+const defaultGoalDate = addWeeks(new Date(), Number(weeksInput.value));
+goalDateInput.min = localDateString(new Date());
+goalDateInput.value = localDateString(defaultGoalDate);
+syncWeeksFromDate();
+
+    </script>
+  </body>
+</html>
