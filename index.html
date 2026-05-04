@@ -37,18 +37,6 @@ body {
     var(--paper);
 }
 
-.script-warning {
-  margin: 16px auto;
-  width: min(680px, calc(100vw - 32px));
-  padding: 14px 16px;
-  border: 1px solid #f1b84b;
-  border-radius: 8px;
-  background: #fff7dc;
-  color: #60430b;
-  font-weight: 800;
-  line-height: 1.4;
-}
-
 button,
 input,
 select {
@@ -666,6 +654,7 @@ const summaryDone = document.querySelector("#summaryDone");
 const weekPage = document.querySelector("#weekPage");
 
 const storageKey = "hardloopschema-completion-v1";
+const settingsKey = "hardloopschema-settings-v1";
 let activePlan = [];
 let activeValues = {};
 let activePlanId = "";
@@ -737,6 +726,47 @@ function readCompletion() {
 
 function writeCompletion(completion) {
   localStorage.setItem(storageKey, JSON.stringify(completion));
+}
+
+function readSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(settingsKey)) || null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSettings() {
+  const values = getFormValues();
+  const settings = {
+    ...values,
+    goalDate: goalDateInput.value,
+  };
+
+  localStorage.setItem(settingsKey, JSON.stringify(settings));
+}
+
+function restoreSettings() {
+  const settings = readSettings();
+  if (!settings) return false;
+
+  document.querySelector("#goalDistance").value = String(settings.goalDistance ?? 10);
+  document.querySelector("#currentDistance").value = String(settings.currentDistance ?? 4);
+  weeksInput.value = String(settings.weeks ?? 10);
+
+  const daysInput = document.querySelector(`input[name="days"][value="${settings.days ?? 3}"]`);
+  if (daysInput) daysInput.checked = true;
+
+  document.querySelector("#level").value = settings.level ?? "beginner";
+  document.querySelector("#focus").value = settings.focus ?? "finish";
+
+  if (settings.goalDate) {
+    goalDateInput.value = settings.goalDate;
+  } else {
+    goalDateInput.value = localDateString(addWeeks(new Date(), Number(weeksInput.value)));
+  }
+
+  return true;
 }
 
 function planId(values) {
@@ -1077,6 +1107,7 @@ function renderRoute() {
 function update() {
   weeksOutput.textContent = weekLabel(Number(weeksInput.value));
   const values = getFormValues();
+  writeSettings();
   renderPlan(createPlan(values), values);
 }
 
@@ -1135,7 +1166,9 @@ window.addEventListener("hashchange", renderRoute);
 
 const defaultGoalDate = addWeeks(new Date(), Number(weeksInput.value));
 goalDateInput.min = localDateString(new Date());
-goalDateInput.value = localDateString(defaultGoalDate);
+if (!restoreSettings()) {
+  goalDateInput.value = localDateString(defaultGoalDate);
+}
 syncWeeksFromDate();
 
     </script>
